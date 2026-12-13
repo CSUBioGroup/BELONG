@@ -1,4 +1,4 @@
-"""Core scAnnonto neural architecture and multi-relation learning objectives."""
+"""Core BELONG neural architecture and multi-relation learning objectives."""
 
 from typing import Tuple
 
@@ -7,7 +7,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from .config import scAnnontoConfig
+from .config import Config
 
 
 class DualHeadCellEncoder(nn.Module):
@@ -18,7 +18,7 @@ class DualHeadCellEncoder(nn.Module):
       - contrastive projection q_i in R^{d_c}
     """
 
-    def __init__(self, in_features: int, config: scAnnontoConfig) -> None:
+    def __init__(self, in_features: int, config: Config) -> None:
         super().__init__()
         self.struct_dim = config.struct_dim
         self.proto_dim = config.proto_dim
@@ -70,8 +70,8 @@ class DualHeadCellEncoder(nn.Module):
         return self.contrastive_head(h), self.classifier(h)
 
 
-class ScAnnontoNet(nn.Module):
-    """scAnnonto network combining fixed dual-block prototypes with 3-relation learning.
+class BELONGNet(nn.Module):
+    """BELONG network combining fixed dual-block prototypes with 3-relation learning.
 
     Three coordinated objectives:
       1. L_CE  (Cell-Type):  Seen-class cosine cross-entropy against fixed dual-block prototypes.
@@ -86,7 +86,7 @@ class ScAnnontoNet(nn.Module):
         prototypes: np.ndarray,
         struct_prototypes: np.ndarray,
         seen_indices: np.ndarray,
-        config: scAnnontoConfig,
+        config: Config,
     ) -> None:
         super().__init__()
         self.config = config

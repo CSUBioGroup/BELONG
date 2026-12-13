@@ -1,10 +1,10 @@
-"""Minimal self-contained quickstart verifying scAnnonto installation, training, and 2,209-term inference."""
+"""Minimal self-contained quickstart verifying BELONG installation, training, and 2,209-term inference."""
 
 import anndata as ad
 import numpy as np
 import pandas as pd
 
-from scAnnonto import scAnnontoConfig, run_scannonto
+from BELONG import Config, run
 
 
 def make_synthetic_anndata(n_cells: int, n_genes: int, cl_ids: list, seed: int) -> ad.AnnData:
@@ -32,7 +32,7 @@ def main() -> None:
     adata_ref = make_synthetic_anndata(n_cells=320, n_genes=200, cl_ids=demo_types[:3], seed=0)
     adata_query = make_synthetic_anndata(n_cells=80, n_genes=200, cl_ids=demo_types, seed=1)
 
-    config = scAnnontoConfig(
+    config = Config(
         epochs=5,
         batch_size=64,
         queue_size=256,
@@ -41,7 +41,7 @@ def main() -> None:
         seed=0,
     )
 
-    result = run_scannonto(
+    result = run(
         adata_ref=adata_ref,
         adata_query=adata_query,
         label_key="cell_ontology_id",

@@ -1,4 +1,4 @@
-"""Command-line interface for running scAnnonto on AnnData (.h5ad) files."""
+"""Command-line interface for running BELONG on AnnData (.h5ad) files."""
 
 import argparse
 from pathlib import Path
@@ -7,12 +7,12 @@ import anndata as ad
 import numpy as np
 import pandas as pd
 
-from scAnnonto import scAnnontoConfig, run_scannonto
+from BELONG import Config, run
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Train scAnnonto on a reference .h5ad and annotate a query .h5ad across 2,209 Cell Ontology terms."
+        description="Train BELONG on a reference .h5ad and annotate a query .h5ad across 2,209 Cell Ontology terms."
     )
     parser.add_argument("--ref", type=str, required=True, help="Path to reference AnnData (.h5ad).")
     parser.add_argument("--query", type=str, required=True, help="Path to query AnnData (.h5ad).")
@@ -45,7 +45,7 @@ def main() -> None:
     adata_ref = ad.read_h5ad(args.ref)
     adata_query = ad.read_h5ad(args.query)
 
-    config = scAnnontoConfig(
+    config = Config(
         epochs=args.epochs,
         batch_size=args.batch_size,
         lr=args.lr,
@@ -54,7 +54,7 @@ def main() -> None:
         preprocess=not args.no_preprocess,
     )
 
-    result = run_scannonto(
+    result = run(
         adata_ref=adata_ref,
         adata_query=adata_query,
         label_key=args.label_key,
@@ -75,7 +75,7 @@ def main() -> None:
         df_out[f"top{k + 1}_name"] = top_names[:, k]
     df_out.to_csv(out_dir / "predictions.csv", index=False)
 
-    print(f"[scAnnonto] Saved predictions to {out_dir / 'predictions.csv'} and scores to {out_dir / 'scores_2209.npy'}.")
+    print(f"[BELONG] Saved predictions to {out_dir / 'predictions.csv'} and scores to {out_dir / 'scores_2209.npy'}.")
 
 
 if __name__ == "__main__":

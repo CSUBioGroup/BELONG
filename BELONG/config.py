@@ -1,4 +1,4 @@
-"""Configuration dataclass for scAnnonto."""
+"""Configuration dataclass for BELONG."""
 
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -9,8 +9,8 @@ DEFAULT_DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 
 @dataclass
-class scAnnontoConfig:
-    """Default hyperparameters and paths for scAnnonto training and inference.
+class Config:
+    """Default hyperparameters and paths for BELONG training and inference.
 
     Attributes:
         encoder_dims: Hidden dimensions of the shared cellular expression encoder.

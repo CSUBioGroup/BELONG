@@ -1,4 +1,4 @@
-"""High-level scAnnonto training and full-vocabulary inference interface."""
+"""High-level BELONG training and full-vocabulary inference interface."""
 
 from typing import Dict, List, Optional, Tuple
 
@@ -7,8 +7,8 @@ import numpy as np
 import scipy.sparse as sp
 import torch
 
-from .config import scAnnontoConfig
-from .model import ScAnnontoNet
+from .config import Config
+from .model import BELONGNet
 from .ontology import CellOntology
 from .utils import (
     build_within_type_neighbors,
@@ -19,21 +19,21 @@ from .utils import (
 )
 
 
-class scAnnonto:
+class BELONG:
     """Ontology-grounded open-set single-cell annotation model.
 
     Connects single-cell transcriptomes to 2,209 fixed structural-semantic Cell Ontology
     prototypes through multi-relation-guided representation learning.
     """
 
-    def __init__(self, config: Optional[scAnnontoConfig] = None) -> None:
-        self.config = config or scAnnontoConfig()
+    def __init__(self, config: Optional[Config] = None) -> None:
+        self.config = config or Config()
         self.device = resolve_device(self.config.device)
         self.ontology = CellOntology(
             obo_path=self.config.obo_path,
             prototype_path=self.config.prototype_path,
         )
-        self.model: Optional[ScAnnontoNet] = None
+        self.model: Optional[BELONGNet] = None
         self.feature_genes: List[str] = []
         self.seen_terms: List[str] = []
         self.loss_history: List[Dict[str, float]] = []
@@ -44,8 +44,8 @@ class scAnnonto:
         labels: List[str],
         feature_genes: Optional[List[str]] = None,
         verbose: bool = True,
-    ) -> "scAnnonto":
-        """Train scAnnonto on a preprocessed reference expression matrix and CL labels."""
+    ) -> "BELONG":
+        """Train BELONG on a preprocessed reference expression matrix and CL labels."""
         set_seed(self.config.seed)
 
         # Filter to cells whose labels belong to the 2,209-term Cell Ontology vocabulary
@@ -54,7 +54,7 @@ class scAnnonto:
         if not valid_mask.all():
             n_drop = int((~valid_mask).sum())
             if verbose:
-                print(f"[scAnnonto] Skipping {n_drop} reference cells outside the 2,209-term CL vocabulary.")
+                print(f"[BELONG] Skipping {n_drop} reference cells outside the 2,209-term CL vocabulary.")
             X_ref = X_ref[valid_mask]
             labels_arr = labels_arr[valid_mask]
 
@@ -78,7 +78,7 @@ class scAnnonto:
         )
         weight_map = self.ontology.build_signed_hierarchy_weights(self.seen_terms)
 
-        self.model = ScAnnontoNet(
+        self.model = BELONGNet(
             in_features=X_ref.shape[1],
             prototypes=self.ontology.prototypes,
             struct_prototypes=self.ontology.struct_prototypes,
@@ -130,7 +130,7 @@ class scAnnonto:
             self.loss_history.append(record)
             if verbose and ((epoch + 1) == 1 or (epoch + 1) % 5 == 0 or (epoch + 1) == self.config.epochs):
                 print(
-                    f"[scAnnonto] Epoch {epoch + 1:02d}/{self.config.epochs} | "
+                    f"[BELONG] Epoch {epoch + 1:02d}/{self.config.epochs} | "
                     f"loss={record['loss']:.4f} (CE={record['loss_ce']:.4f}, "
                     f"con={record['loss_con']:.4f}, hie={record['loss_hie']:.2f})"
                 )
@@ -170,16 +170,16 @@ class scAnnonto:
         }
 
 
-def run_scannonto(
+def run(
     adata_ref: ad.AnnData,
     adata_query: ad.AnnData,
     label_key: str = "cell_ontology_id",
-    config: Optional[scAnnontoConfig] = None,
+    config: Optional[Config] = None,
     top_k: int = 5,
     verbose: bool = True,
 ) -> Dict[str, np.ndarray]:
     """End-to-end convenience wrapper for reference training and query annotation."""
-    cfg = config or scAnnontoConfig()
+    cfg = config or Config()
     if label_key not in adata_ref.obs:
         raise KeyError(f"Column '{label_key}' not found in adata_ref.obs.")
 
@@ -191,7 +191,7 @@ def run_scannonto(
     )
     labels = adata_ref.obs[label_key].astype(str).tolist()
 
-    runner = scAnnonto(config=cfg)
+    runner = BELONG(config=cfg)
     runner.fit(X_ref, labels, feature_genes=genes, verbose=verbose)
     result = runner.predict(X_qry, top_k=top_k)
     result["model"] = runner

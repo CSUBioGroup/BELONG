@@ -1,16 +1,16 @@
-# scAnnonto
+# BELONG
 
 ## Overview
 
-scAnnonto is an ontology-grounded framework for single-cell identity annotation beyond reference labels. To address reference incompleteness, scAnnonto defines all 2,209 Cell Ontology identities through fixed structural–semantic dual-block prototypes that combine relational attributes (256-dimensional PO2Vec ontology graph embeddings) with intrinsic attributes (768-dimensional PubMedBERT embeddings of term names and definitions). On the cellular side, scAnnonto shapes transcriptomic representations through multi-relation-guided learning that coordinates seen-class classification supervision ($\mathcal{L}_{\mathrm{CE}}$), neighbour-guided momentum contrast ($\mathcal{L}_{\mathrm{con}}$), and a full-ontology signed hierarchy constraint ($\mathcal{L}_{\mathrm{hie}}$) acting directly on the structural coordinate block across all 2,209 ontology terms. At inference, query cells are matched natively against the full 2,209-term prototype vocabulary via cosine similarity without post-hoc routing.
+BELONG is an ontology-grounded framework for single-cell identity annotation beyond reference labels. To address reference incompleteness, BELONG defines all 2,209 Cell Ontology identities through fixed structural–semantic dual-block prototypes that combine relational attributes (256-dimensional PO2Vec ontology graph embeddings) with intrinsic attributes (768-dimensional PubMedBERT embeddings of term names and definitions). On the cellular side, BELONG shapes transcriptomic representations through multi-relation-guided learning that coordinates seen-class classification supervision ($\mathcal{L}_{\mathrm{CE}}$), neighbour-guided momentum contrast ($\mathcal{L}_{\mathrm{con}}$), and a full-ontology signed hierarchy constraint ($\mathcal{L}_{\mathrm{hie}}$) acting directly on the structural coordinate block across all 2,209 ontology terms. At inference, query cells are matched natively against the full 2,209-term prototype vocabulary via cosine similarity without post-hoc routing.
 
 ## Installation
 
 We recommend using a Conda environment to manage dependencies.
 
 ```bash
-git clone https://github.com/CSUBioGroup/scAnnonto.git
-cd scAnnonto
+git clone https://github.com/CSUBioGroup/BELONG.git
+cd BELONG
 pip install -r requirements.txt
 ```
 
@@ -44,15 +44,15 @@ pip install -r requirements.txt
 ## Package Structure
 
 ```text
-scAnnonto/
-|-- scAnnonto/
+BELONG/
+|-- BELONG/
 |   |-- __init__.py       Public package interface
 |   |-- config.py         Default model and training hyperparameters
 |   |-- ontology.py       Cell Ontology parsing, 2,209 dual-block prototypes, and signed hierarchy weights
 |   |-- model.py          Dual-head cell encoder, MoCo momentum queue, and multi-relation losses
 |   |-- utils.py          Expression preprocessing, k-NN neighbor construction, and mini-batch sampling
-|   |-- scAnnonto.py      End-to-end training and full-vocabulary inference workflow
-|   |-- run_scannonto.py  Command-line training and annotation script
+|   |-- BELONG.py         End-to-end training and full-vocabulary inference workflow
+|   |-- run.py            Command-line training and annotation script
 |-- data/
 |   |-- cl.obo                        Cell Ontology release (2019-08-12)
 |   |-- cl2209_dual_prototypes.npz    Prebuilt 2,209 x 1,024 fixed structural-semantic prototypes
@@ -70,13 +70,13 @@ Built-in Cell Ontology (`data/cl.obo`) and 2,209-term dual-block prototypes (`da
 
 ```python
 import anndata as ad
-from scAnnonto import scAnnontoConfig, run_scannonto
+from BELONG import Config, run
 
 adata_ref = ad.read_h5ad("reference.h5ad")
 adata_query = ad.read_h5ad("query.h5ad")
 
-config = scAnnontoConfig(epochs=30, device="cuda:0")
-result = run_scannonto(
+config = Config(epochs=15, device="cuda:0")
+result = run(
     adata_ref=adata_ref,
     adata_query=adata_query,
     label_key="cell_ontology_id",
@@ -93,7 +93,7 @@ result = run_scannonto(
 ### Command-Line Interface
 
 ```bash
-python -m scAnnonto.run_scannonto \
+python -m BELONG.run \
     --ref reference.h5ad \
     --query query.h5ad \
     --label-key cell_ontology_id \
