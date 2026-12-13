@@ -1,5 +1,10 @@
 """Minimal self-contained quickstart verifying BELONG installation, training, and 2,209-term inference."""
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 import anndata as ad
 import numpy as np
 import pandas as pd
