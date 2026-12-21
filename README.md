@@ -6,7 +6,7 @@
 
 ## Documentation & Tutorials
 
-Full documentation and executable tutorials are available in [`docs/`](docs/source/) (Read the Docs: [belong.readthedocs.io](https://belong.readthedocs.io/)):
+Full documentation and executable tutorials are available on [Read the Docs](https://belong.readthedocs.io/en/latest/) (source in [`docs/`](docs/source/)):
 
 * **Tutorial 1 — Cell-Type Annotation (TS Liver)**: [`docs/source/tutorials/tutorial_annotation_hierarchy.ipynb`](docs/source/tutorials/tutorial_annotation_hierarchy.ipynb)
 * **Tutorial 2 — Targeted Retrieval of Unseen Cell Types (Bernard)**: [`docs/source/tutorials/tutorial_targeted_retrieval.ipynb`](docs/source/tutorials/tutorial_targeted_retrieval.ipynb)

@@ -22,7 +22,7 @@ dependencies = [
 [project.urls]
 Homepage = "https://github.com/CSUBioGroup/BELONG"
 Repository = "https://github.com/CSUBioGroup/BELONG"
-Documentation = "https://belong.readthedocs.io/"
+Documentation = "https://belong.readthedocs.io/en/latest/"
 Dataset = "https://doi.org/10.6084/m9.figshare.35383564"
 
 [tool.setuptools.packages.find]
