@@ -35,16 +35,14 @@ class CellOntology:
         self.id_to_name: Dict[str, str] = dict(zip(self.cl_ids, self.names))
         self.n_terms: int = len(self.cl_ids)
 
-        # Preserve separate unit-normalized structural and semantic blocks with equal norm weight
+        # Preserve prebuilt equal-norm dual-block prototypes in exact float32 precision
         g = raw_proto[:, :256]
         t = raw_proto[:, 256:]
         g_hat = g / np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-8)
         t_hat = t / np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-8)
         self.struct_prototypes: np.ndarray = g_hat.astype(np.float32)
         self.text_prototypes: np.ndarray = t_hat.astype(np.float32)
-        self.prototypes: np.ndarray = np.concatenate(
-            [g_hat / np.sqrt(2.0), t_hat / np.sqrt(2.0)], axis=1
-        ).astype(np.float32)
+        self.prototypes: np.ndarray = raw_proto.astype(np.float32)
 
         # 2. Parse Cell Ontology is_a hierarchy restricted to active candidate terms
         self.parents: Dict[str, Set[str]] = defaultdict(set)
@@ -125,8 +123,10 @@ class CellOntology:
         """Construct full-ontology signed weight vectors w_{y,c} over all 2,209 terms.
 
         For each seen term y and every ontology term c in {1, ..., 2209}:
-            w_{y,c} =  L / (1 + d_G(y, c))   if c in H(y)
-            w_{y,c} = -L * d_G(y, c)         if c not in H(y)
+
+        - ``w_{y,c} =  L / (1 + d_G(y, c))``   if ``c in H(y)``
+        - ``w_{y,c} = -L * d_G(y, c)``         if ``c not in H(y)``
+
         where d_G is the shortest-path distance in the undirected is_a graph and
         L is the maximum BFS depth from CL:0000000.
         """

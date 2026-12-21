@@ -56,11 +56,13 @@ def preprocess_reference_and_query(
         qry = None
 
     if preprocess:
-        sc.pp.normalize_total(ref, target_sum=1e4)
-        sc.pp.log1p(ref)
-        if qry is not None:
-            sc.pp.normalize_total(qry, target_sum=1e4)
-            sc.pp.log1p(qry)
+        ref_max = float(ref.X.data.max()) if sp.issparse(ref.X) and ref.X.nnz > 0 else float(np.max(ref.X))
+        if ref_max > 20.0:
+            sc.pp.normalize_total(ref, target_sum=1e4)
+            sc.pp.log1p(ref)
+            if qry is not None:
+                sc.pp.normalize_total(qry, target_sum=1e4)
+                sc.pp.log1p(qry)
 
         if n_top_genes is not None and ref.n_vars > n_top_genes:
             sc.pp.highly_variable_genes(ref, n_top_genes=n_top_genes, flavor="seurat")

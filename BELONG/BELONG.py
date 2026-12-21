@@ -63,10 +63,16 @@ class BELONG:
 
         self.feature_genes = list(feature_genes) if feature_genes is not None else []
         self.seen_terms = sorted(np.unique(labels_arr).tolist())
-        seen_to_local = {cl: i for i, cl in enumerate(self.seen_terms)}
-        seen_indices = np.asarray(
-            [self.ontology.id_to_idx[cl] for cl in self.seen_terms], dtype=np.int64
+        seen_set = set(self.seen_terms)
+        unseen_terms = [cl for cl in self.ontology.cl_ids if cl not in seen_set]
+        ordered_terms = self.seen_terms + unseen_terms
+        self._col_order = np.asarray(
+            [self.ontology.id_to_idx[cl] for cl in ordered_terms], dtype=np.int64
         )
+        self._inv_col_order = np.argsort(self._col_order)
+
+        seen_to_local = {cl: i for i, cl in enumerate(self.seen_terms)}
+        seen_indices = np.arange(len(self.seen_terms), dtype=np.int64)
         y_local = np.asarray([seen_to_local[cl] for cl in labels_arr], dtype=np.int64)
 
         # Build expression-space neighbors and full-ontology signed hierarchy weights
@@ -76,12 +82,13 @@ class BELONG:
             n_neighbors=self.config.n_neighbors,
             seed=self.config.seed,
         )
-        weight_map = self.ontology.build_signed_hierarchy_weights(self.seen_terms)
+        raw_weight_map = self.ontology.build_signed_hierarchy_weights(self.seen_terms)
+        weight_map = {cl: raw_weight_map[cl][self._col_order] for cl in self.seen_terms}
 
         self.model = BELONGNet(
             in_features=X_ref.shape[1],
-            prototypes=self.ontology.prototypes,
-            struct_prototypes=self.ontology.struct_prototypes,
+            prototypes=self.ontology.prototypes[self._col_order],
+            struct_prototypes=self.ontology.struct_prototypes[self._col_order],
             seen_indices=seen_indices,
             config=self.config,
         ).to(self.device)
@@ -158,7 +165,8 @@ class BELONG:
             xb = torch.as_tensor(arr, dtype=torch.float32, device=self.device)
             parts.append(self.model.score_all_types(xb).cpu().numpy())
 
-        scores = np.concatenate(parts, axis=0)
+        scores_ordered = np.concatenate(parts, axis=0)
+        scores = scores_ordered[:, self._inv_col_order]
         top_ids, top_names = self.ontology.format_predictions(scores, top_k=top_k)
         return {
             "scores": scores,

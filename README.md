@@ -2,27 +2,33 @@
 
 ## Overview
 
-BELONG is an ontology-grounded framework for single-cell identity annotation beyond reference labels. To address reference incompleteness, BELONG defines all 2,209 Cell Ontology identities through fixed structural–semantic dual-block prototypes that combine relational attributes (256-dimensional PO2Vec ontology graph embeddings) with intrinsic attributes (768-dimensional PubMedBERT embeddings of term names and definitions). On the cellular side, BELONG shapes transcriptomic representations through multi-relation-guided learning that coordinates seen-class classification supervision ($\mathcal{L}_{\mathrm{CE}}$), neighbour-guided momentum contrast ($\mathcal{L}_{\mathrm{con}}$), and a full-ontology signed hierarchy constraint ($\mathcal{L}_{\mathrm{hie}}$) acting directly on the structural coordinate block across all 2,209 ontology terms. At inference, query cells are matched natively against the full 2,209-term prototype vocabulary via cosine similarity without post-hoc routing.
+**BELONG** (*BELONG harnesses taxonomic and semantic knowledge from the Cell Ontology to identify unseen cell types*) is a deep learning framework for single-cell RNA-sequencing (scRNA-seq) cell-type annotation beyond reference coverage. BELONG represents 2,209 Cell Ontology terms as fixed identity anchors encoding both their intrinsic biological attributes (curated term names and definitions) and their taxonomic relationships. During training, relational supervision aligns cellular expression profiles with these anchors through cell–type alignment, neighborhood contrastive learning, and ontology-wide taxonomic supervision, enabling unseen identities to guide representation learning through their taxonomic connections to seen types. At inference, query cells are matched directly against all 2,209 identity anchors within a unified representation space, supporting both seen/unseen cell-type annotation and targeted cell-type retrieval across wide abundance spans.
+
+## Documentation & Tutorials
+
+Full documentation and executable tutorials are available in [`docs/`](docs/source/) (Read the Docs: [belong.readthedocs.io](https://belong.readthedocs.io/)):
+
+* **Tutorial 1 — Cell-Type Annotation (TS Liver)**: [`docs/source/tutorials/tutorial_annotation_hierarchy.ipynb`](docs/source/tutorials/tutorial_annotation_hierarchy.ipynb)
+* **Tutorial 2 — Targeted Retrieval of Unseen Cell Types (Bernard)**: [`docs/source/tutorials/tutorial_targeted_retrieval.ipynb`](docs/source/tutorials/tutorial_targeted_retrieval.ipynb)
+* **Tutorial 3 — Simultaneous Recovery Across Wide Abundance Spans (Antoine)**: [`docs/source/tutorials/tutorial_abundance_recovery.ipynb`](docs/source/tutorials/tutorial_abundance_recovery.ipynb)
 
 ## Installation
 
-We recommend using a Conda environment to manage dependencies.
+We recommend using a Conda environment with Python 3.9+.
 
 ```bash
+conda create -n belong python=3.9.16 -y
+conda activate belong
+
 git clone https://github.com/CSUBioGroup/BELONG.git
 cd BELONG
 pip install -r requirements.txt
-```
-
-For editable installation:
-
-```bash
 pip install -e .
 ```
 
 ## Requirements
 
-Core package versions used in the project environment are listed below.
+Core package versions used in the reference environment:
 
 ```text
 python==3.9.16
@@ -35,12 +41,6 @@ scipy==1.11.4
 scikit-learn==1.3.2
 ```
 
-Install the Python dependencies with:
-
-```bash
-pip install -r requirements.txt
-```
-
 ## Package Structure
 
 ```text
@@ -48,16 +48,20 @@ BELONG/
 |-- BELONG/
 |   |-- __init__.py       Public package interface
 |   |-- config.py         Default model and training hyperparameters
-|   |-- ontology.py       Cell Ontology parsing, 2,209 dual-block prototypes, and signed hierarchy weights
-|   |-- model.py          Dual-head cell encoder, MoCo momentum queue, and multi-relation losses
+|   |-- ontology.py       Cell Ontology parsing, 2,209 identity anchors, and taxonomic supervision weights
+|   |-- model.py          Dual-head cell encoder, momentum queue, and relational supervision losses
 |   |-- utils.py          Expression preprocessing, k-NN neighbor construction, and mini-batch sampling
 |   |-- BELONG.py         End-to-end training and full-vocabulary inference workflow
-|   |-- run.py            Command-line training and annotation script
+|   |-- run.py            Command-line training and annotation entry point
 |-- data/
 |   |-- cl.obo                        Cell Ontology release (2019-08-12)
-|   |-- cl2209_dual_prototypes.npz    Prebuilt 2,209 x 1,024 fixed structural-semantic prototypes
+|   |-- cl2209_dual_prototypes.npz    Prebuilt 2,209 x 1,024 fixed identity anchors
+|-- docs/
+|   |-- requirements.txt              Sphinx / Read the Docs build dependencies
+|   |-- source/                       Documentation pages and executable tutorial notebooks
 |-- examples/
-|   |-- quickstart.py     Minimal end-to-end verification script
+|   |-- quickstart.py                 Minimal end-to-end verification script
+|-- .readthedocs.yaml                 Read the Docs build configuration
 |-- pyproject.toml
 |-- requirements.txt
 ```
@@ -66,7 +70,7 @@ BELONG/
 
 ### Python API
 
-Built-in Cell Ontology (`data/cl.obo`) and 2,209-term dual-block prototypes (`data/cl2209_dual_prototypes.npz`) are loaded automatically by default.
+Built-in Cell Ontology (`data/cl.obo`) and 2,209-term identity anchors (`data/cl2209_dual_prototypes.npz`) are loaded automatically by default.
 
 ```python
 import anndata as ad
@@ -84,7 +88,7 @@ result = run(
     top_k=5,
 )
 
-# result["scores"]:     (n_query, 2209) native cosine scores across all Cell Ontology terms
+# result["scores"]:     (n_query, 2209) full-vocabulary similarity scores across all Cell Ontology terms
 # result["top1_ids"]:   Top-1 predicted Cell Ontology ID per query cell
 # result["top5_ids"]:   Top-5 predicted Cell Ontology IDs per query cell
 # result["top5_names"]: Top-5 predicted Cell Ontology names per query cell
@@ -122,10 +126,11 @@ The following methods were used for performance benchmarking:
 
 ## Download Data
 
-The prebuilt 2,209-term Cell Ontology dual-block prototypes (`data/cl2209_dual_prototypes.npz`) and `data/cl.obo` are included directly in this repository.
+The prebuilt 2,209-term Cell Ontology identity anchors (`data/cl2209_dual_prototypes.npz`) and `data/cl.obo` are bundled directly in this repository.
 
-The benchmark datasets used in this study will be available on Zenodo:
-* Zenodo record: *TBD*
+The eight benchmark scRNA-seq datasets used in this study are archived on Figshare:
+
+* **Figshare DOI**: [https://doi.org/10.6084/m9.figshare.35383564](https://doi.org/10.6084/m9.figshare.35383564)
 
 ## License
 
