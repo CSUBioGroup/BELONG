@@ -1,7 +1,7 @@
-BELONG: Ontology-Grounded Single-Cell Annotation
-================================================
+BELONG harnesses taxonomic and semantic knowledge from the Cell Ontology to identify unseen cell types
+======================================================================================================
 
-**BELONG** (*BELONG harnesses taxonomic and semantic knowledge from the Cell Ontology to identify unseen cell types*) is a deep learning framework for single-cell RNA-sequencing (scRNA-seq) cell-type annotation under incomplete reference atlases.
+**BELONG** is a deep learning framework for single-cell RNA-sequencing (scRNA-seq) cell-type annotation under incomplete reference atlases.
 
 Overview
 --------
