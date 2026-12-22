@@ -183,11 +183,28 @@ def run(
     adata_query: ad.AnnData,
     label_key: str = "cell_ontology_id",
     config: Optional[Config] = None,
+    batch_size: Optional[int] = None,
+    lr: Optional[float] = None,
+    device: Optional[str] = None,
+    seed: Optional[int] = None,
     top_k: int = 5,
     verbose: bool = True,
 ) -> Dict[str, np.ndarray]:
     """End-to-end convenience wrapper for reference training and query annotation."""
+    from dataclasses import replace
+
     cfg = config or Config()
+    overrides = {}
+    if batch_size is not None:
+        overrides["batch_size"] = batch_size
+    if lr is not None:
+        overrides["lr"] = lr
+    if device is not None:
+        overrides["device"] = device
+    if seed is not None:
+        overrides["seed"] = seed
+    if overrides:
+        cfg = replace(cfg, **overrides)
     if label_key not in adata_ref.obs:
         raise KeyError(f"Column '{label_key}' not found in adata_ref.obs.")
 

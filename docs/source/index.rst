@@ -24,7 +24,7 @@ Key capabilities include:
    :maxdepth: 2
    :caption: Tutorials & Usage
 
-   tutorials/tutorial_annotation_hierarchy
+   tutorials/tutorial_annotation
    tutorials/tutorial_targeted_retrieval
    tutorials/tutorial_abundance_recovery
    cli

@@ -8,7 +8,7 @@
 
 Full documentation and executable tutorials are available on [Read the Docs](https://belong.readthedocs.io/en/latest/) (source in [`docs/`](docs/source/)):
 
-* **Tutorial 1 — Cell-Type Annotation (TS Liver)**: [`docs/source/tutorials/tutorial_annotation_hierarchy.ipynb`](docs/source/tutorials/tutorial_annotation_hierarchy.ipynb)
+* **Tutorial 1 — Cell-Type Annotation (TS Liver)**: [`docs/source/tutorials/tutorial_annotation.ipynb`](docs/source/tutorials/tutorial_annotation.ipynb)
 * **Tutorial 2 — Targeted Retrieval of Unseen Cell Types (Bernard)**: [`docs/source/tutorials/tutorial_targeted_retrieval.ipynb`](docs/source/tutorials/tutorial_targeted_retrieval.ipynb)
 * **Tutorial 3 — Simultaneous Recovery Across Wide Abundance Spans (Antoine)**: [`docs/source/tutorials/tutorial_abundance_recovery.ipynb`](docs/source/tutorials/tutorial_abundance_recovery.ipynb)
 
@@ -116,11 +116,11 @@ python examples/quickstart.py
 The following methods were used for performance benchmarking:
 
 * [OnClass](https://github.com/wangshenguiuc/OnClass)
-* [CeLLTra](https://github.com/Zhaoli1999/CeLLTra)
+* [CeLLTra](https://github.com/WJZheng-group/CeLLTra)
 * [CellTypist](https://github.com/Teichlab/celltypist)
 * [TOSICA](https://github.com/JackieHanLab/TOSICA)
-* [SCLSC](https://github.com/yaozhang/SCLSC)
-* [scSwinFormer](https://github.com/CSUBioGroup/scSwinFormer)
+* [SCLSC](https://github.com/yaozhong/SCLSC)
+* [scSwinFormer](https://github.com/ShiLab-GitHub/ScSwinFormer)
 * [Logistic Regression (LR)](https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression)
 * [Support Vector Machine (SVM)](https://scikit-learn.org/stable/modules/svm.html)
 
