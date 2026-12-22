@@ -136,11 +136,7 @@ class BELONG:
             }
             self.loss_history.append(record)
             if verbose and ((epoch + 1) == 1 or (epoch + 1) % 5 == 0 or (epoch + 1) == self.config.epochs):
-                print(
-                    f"[BELONG] Epoch {epoch + 1:02d}/{self.config.epochs} | "
-                    f"loss={record['loss']:.4f} (CE={record['loss_ce']:.4f}, "
-                    f"con={record['loss_con']:.4f}, hie={record['loss_hie']:.2f})"
-                )
+                print(f"[BELONG] Epoch {epoch + 1:02d}/{self.config.epochs}")
 
         self.model.eval()
         return self
@@ -183,6 +179,7 @@ def run(
     adata_query: ad.AnnData,
     label_key: str = "cell_ontology_id",
     config: Optional[Config] = None,
+    epochs: Optional[int] = None,
     batch_size: Optional[int] = None,
     lr: Optional[float] = None,
     device: Optional[str] = None,
@@ -195,6 +192,8 @@ def run(
 
     cfg = config or Config()
     overrides = {}
+    if epochs is not None:
+        overrides["epochs"] = epochs
     if batch_size is not None:
         overrides["batch_size"] = batch_size
     if lr is not None:
